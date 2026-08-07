@@ -79,12 +79,35 @@ class MainWindow(QMainWindow):
         paths, _ = QFileDialog.getOpenFileNames(
             self, 'Select Audio Files', ".", f'Audio ({self.formatAllFilter});;{self.formatIndividualFilter}')
         for path in paths:
-            item = QListWidgetItem()
-            item.setSizeHint(QSize(200, 24))
-            item.setText(QFileInfo(path).fileName())
-            # Save full path at custom role
-            item.setData(Qt.ItemDataRole.UserRole + 1, path)
-            self.ui.listWidgetTaskList.addItem(item)
+            self._add_audio_path(path)
+
+    def _add_audio_path(self, path: str):
+        item = QListWidgetItem()
+        item.setSizeHint(QSize(200, 24))
+        item.setText(QFileInfo(path).fileName())
+        # Save full path at custom role
+        item.setData(Qt.ItemDataRole.UserRole + 1, path)
+        self.ui.listWidgetTaskList.addItem(item)
+
+    def _is_supported_audio_file(self, path: str) -> bool:
+        if not os.path.isfile(path):
+            return False
+        ext = os.path.splitext(path)[1]
+        return ext[1:].lower() in self.availableFormats
+
+    def _iter_audio_paths(self, path: str):
+        if self._is_supported_audio_file(path):
+            yield path
+            return
+        if not os.path.isdir(path):
+            return
+
+        for root, dirs, files in os.walk(path):
+            dirs.sort()
+            for filename in sorted(files):
+                candidate = os.path.join(root, filename)
+                if self._is_supported_audio_file(candidate):
+                    yield candidate
 
     def _q_clear_audio_list(self):
         if self.processing:
@@ -271,8 +294,7 @@ class MainWindow(QMainWindow):
             if not url.isLocalFile():
                 continue
             path = url.toLocalFile()
-            ext = os.path.splitext(path)[1]
-            if ext[1:].lower() in self.availableFormats:
+            if os.path.isdir(path) or self._is_supported_audio_file(path):
                 valid = True
                 break
         if valid:
@@ -284,12 +306,5 @@ class MainWindow(QMainWindow):
             if not url.isLocalFile():
                 continue
             path = url.toLocalFile()
-            ext = os.path.splitext(path)[1]
-            if ext[1:].lower() not in self.availableFormats:
-                continue
-            item = QListWidgetItem()
-            item.setSizeHint(QSize(200, 24))
-            item.setText(QFileInfo(path).fileName())
-            item.setData(Qt.ItemDataRole.UserRole + 1,
-                         path)
-            self.ui.listWidgetTaskList.addItem(item)
+            for audio_path in self._iter_audio_paths(path):
+                self._add_audio_path(audio_path)

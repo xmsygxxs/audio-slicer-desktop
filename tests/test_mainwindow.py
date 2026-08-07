@@ -1,5 +1,7 @@
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -62,6 +64,22 @@ class MainWindowCompletionMessageTests(unittest.TestCase):
         warning.assert_called_once()
         self.assertFalse(self.window.processing)
         self.assertEqual(self.window.workFinished, 0)
+
+    def test_iter_audio_paths_recursively_filters_supported_files(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            nested = root / "nested"
+            nested.mkdir()
+            wav_path = root / "voice.wav"
+            flac_path = nested / "music.FLAC"
+            text_path = root / "notes.txt"
+            wav_path.touch()
+            flac_path.touch()
+            text_path.touch()
+
+            paths = list(self.window._iter_audio_paths(str(root)))
+
+        self.assertEqual(paths, [str(wav_path), str(flac_path)])
 
 
 if __name__ == "__main__":
