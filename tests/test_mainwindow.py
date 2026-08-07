@@ -81,6 +81,22 @@ class MainWindowCompletionMessageTests(unittest.TestCase):
 
         self.assertEqual(paths, [str(wav_path), str(flac_path)])
 
+    def test_language_selector_updates_interface_text(self):
+        self.window.ui.comboBoxLanguage.setCurrentIndex(1)
+
+        self.assertEqual(self.window.language, "zh")
+        self.assertEqual(self.window.ui.pushButtonAddFiles.text(), "添加音频文件...")
+        self.assertEqual(self.window.ui.pushButtonStart.text(), "开始切片")
+        self.assertIn("RMS", self.window.ui.lineEditThreshold.toolTip())
+
+        self.window.setProcessing(True)
+        self.assertEqual(self.window.ui.pushButtonStart.text(), "切片中...")
+        self.window.setProcessing(False)
+
+        self.window.ui.comboBoxLanguage.setCurrentIndex(0)
+        self.assertEqual(self.window.language, "en")
+        self.assertEqual(self.window.ui.pushButtonStart.text(), "Start Slicing")
+
 
 if __name__ == "__main__":
     unittest.main()

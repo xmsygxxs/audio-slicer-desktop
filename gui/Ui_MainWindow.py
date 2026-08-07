@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'ui_mainwindow.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.7.2
+## Created by: Qt User Interface Compiler version 6.11.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -15,17 +15,17 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QFormLayout, QFrame,
-    QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QMainWindow, QProgressBar,
-    QPushButton, QRadioButton, QSizePolicy, QSpacerItem,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFormLayout,
+    QFrame, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QListWidget, QListWidgetItem, QMainWindow,
+    QProgressBar, QPushButton, QRadioButton, QSizePolicy,
+    QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(768, 480)
+        MainWindow.resize(860, 520)
         font = QFont()
         font.setFamilies([u"Microsoft YaHei UI"])
         MainWindow.setFont(font)
@@ -49,6 +49,18 @@ class Ui_MainWindow(object):
         self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout_2.addItem(self.horizontalSpacer)
+
+        self.labelLanguage = QLabel(self.centralwidget)
+        self.labelLanguage.setObjectName(u"labelLanguage")
+
+        self.horizontalLayout_2.addWidget(self.labelLanguage)
+
+        self.comboBoxLanguage = QComboBox(self.centralwidget)
+        self.comboBoxLanguage.addItem("")
+        self.comboBoxLanguage.addItem("")
+        self.comboBoxLanguage.setObjectName(u"comboBoxLanguage")
+
+        self.horizontalLayout_2.addWidget(self.comboBoxLanguage)
 
 
         self.verticalLayout.addLayout(self.horizontalLayout_2)
@@ -89,57 +101,57 @@ class Ui_MainWindow(object):
         self.label_2 = QLabel(self.groupBox_2)
         self.label_2.setObjectName(u"label_2")
 
-        self.formLayout.setWidget(0, QFormLayout.LabelRole, self.label_2)
+        self.formLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.label_2)
 
         self.lineEditThreshold = QLineEdit(self.groupBox_2)
         self.lineEditThreshold.setObjectName(u"lineEditThreshold")
         self.lineEditThreshold.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
-        self.formLayout.setWidget(0, QFormLayout.FieldRole, self.lineEditThreshold)
+        self.formLayout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.lineEditThreshold)
 
         self.label_3 = QLabel(self.groupBox_2)
         self.label_3.setObjectName(u"label_3")
 
-        self.formLayout.setWidget(1, QFormLayout.LabelRole, self.label_3)
+        self.formLayout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.label_3)
 
         self.lineEditMinLen = QLineEdit(self.groupBox_2)
         self.lineEditMinLen.setObjectName(u"lineEditMinLen")
         self.lineEditMinLen.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
-        self.formLayout.setWidget(1, QFormLayout.FieldRole, self.lineEditMinLen)
+        self.formLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.lineEditMinLen)
 
         self.label_4 = QLabel(self.groupBox_2)
         self.label_4.setObjectName(u"label_4")
 
-        self.formLayout.setWidget(2, QFormLayout.LabelRole, self.label_4)
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.label_4)
 
         self.lineEditMinInterval = QLineEdit(self.groupBox_2)
         self.lineEditMinInterval.setObjectName(u"lineEditMinInterval")
         self.lineEditMinInterval.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
-        self.formLayout.setWidget(2, QFormLayout.FieldRole, self.lineEditMinInterval)
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.lineEditMinInterval)
 
         self.label_5 = QLabel(self.groupBox_2)
         self.label_5.setObjectName(u"label_5")
 
-        self.formLayout.setWidget(3, QFormLayout.LabelRole, self.label_5)
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.label_5)
 
         self.lineEditHopSize = QLineEdit(self.groupBox_2)
         self.lineEditHopSize.setObjectName(u"lineEditHopSize")
         self.lineEditHopSize.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
-        self.formLayout.setWidget(3, QFormLayout.FieldRole, self.lineEditHopSize)
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.lineEditHopSize)
 
         self.label_6 = QLabel(self.groupBox_2)
         self.label_6.setObjectName(u"label_6")
 
-        self.formLayout.setWidget(4, QFormLayout.LabelRole, self.label_6)
+        self.formLayout.setWidget(4, QFormLayout.ItemRole.LabelRole, self.label_6)
 
         self.lineEditMaxSilence = QLineEdit(self.groupBox_2)
         self.lineEditMaxSilence.setObjectName(u"lineEditMaxSilence")
         self.lineEditMaxSilence.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
 
-        self.formLayout.setWidget(4, QFormLayout.FieldRole, self.lineEditMaxSilence)
+        self.formLayout.setWidget(4, QFormLayout.ItemRole.FieldRole, self.lineEditMaxSilence)
 
 
         self.verticalLayout_3.addLayout(self.formLayout)
@@ -241,6 +253,10 @@ class Ui_MainWindow(object):
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
         self.pushButtonAddFiles.setText(QCoreApplication.translate("MainWindow", u"Add Audio Files...", None))
+        self.labelLanguage.setText(QCoreApplication.translate("MainWindow", u"Language", None))
+        self.comboBoxLanguage.setItemText(0, QCoreApplication.translate("MainWindow", u"English", None))
+        self.comboBoxLanguage.setItemText(1, QCoreApplication.translate("MainWindow", u"\u4e2d\u6587", None))
+
         self.groupBox.setTitle(QCoreApplication.translate("MainWindow", u"Task List", None))
         self.pushButtonClearList.setText(QCoreApplication.translate("MainWindow", u"Clear List", None))
         self.groupBox_2.setTitle(QCoreApplication.translate("MainWindow", u"Settings", None))

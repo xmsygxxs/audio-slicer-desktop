@@ -11,6 +11,93 @@ from gui.Ui_MainWindow import Ui_MainWindow
 from gui.slicing_tasks import SlicingResult, SlicingSettings, parse_slicing_settings, run_slicing_task
 
 
+UI_TEXT = {
+    "en": {
+        "language": "Language",
+        "add_files": "Add Audio Files...",
+        "task_list": "Task List",
+        "clear_list": "Clear List",
+        "settings": "Settings",
+        "threshold": "Threshold (dB)",
+        "min_length": "Minimum Length (ms)",
+        "min_interval": "Minimum Interval (ms)",
+        "hop_size": "Hop Size (ms)",
+        "max_silence": "Maximum Silence Length (ms)",
+        "output_dir": "Output Directory (leave blank to use the source folder)",
+        "output_placeholder": "Choose an output folder (optional)",
+        "browse": "Browse...",
+        "output_format": "Output Format",
+        "about": "About",
+        "start": "Start Slicing",
+        "slicing": "Slicing...",
+        "drop_tip": "Drop audio files or folders here",
+        "threshold_tip": "Audio below this RMS level is treated as silence.",
+        "min_length_tip": "Minimum duration of each output clip.",
+        "min_interval_tip": "Minimum silence duration required for a cut.",
+        "hop_size_tip": "Analysis step size. Smaller values provide finer positioning.",
+        "max_silence_tip": "Maximum silence retained around each output clip.",
+        "browse_output": "Browse Output Directory",
+        "select_audio": "Select Audio Files",
+        "about_title": "About Audio Slicer",
+        "about_body": (
+            "Audio Slicer v1.4.0\n\n"
+            "Automatically split long audio using RMS silence detection.\n\n"
+            "Built with Python, PySide6, NumPy and SoundFile.\n\n"
+            "Copyright 2020-2026 OpenVPI Team"
+        ),
+        "mp3_title": "MP3 Warning",
+        "mp3_warning": (
+            "MP3 is lossy and is not recommended for saving vocals. "
+            "Consider FLAC if you want to save disk space. Continue?"
+        ),
+        "wait": "Please wait for slicing to complete!",
+        "complete": "Slicing complete!",
+        "processed": "Processed {count} file(s).",
+        "generated": "Generated {count} output file(s).",
+    },
+    "zh": {
+        "language": "语言",
+        "add_files": "添加音频文件...",
+        "task_list": "任务列表",
+        "clear_list": "清空列表",
+        "settings": "切片设置",
+        "threshold": "静音阈值 (dB)",
+        "min_length": "最小片段长度 (ms)",
+        "min_interval": "最小静音间隔 (ms)",
+        "hop_size": "分析步长 (ms)",
+        "max_silence": "最大保留静音 (ms)",
+        "output_dir": "输出目录（留空则与原音频相同）",
+        "output_placeholder": "选择输出文件夹（可选）",
+        "browse": "浏览...",
+        "output_format": "输出格式",
+        "about": "关于",
+        "start": "开始切片",
+        "slicing": "切片中...",
+        "drop_tip": "可将音频文件或文件夹拖放到这里",
+        "threshold_tip": "RMS 低于该值的音频会被视为静音。",
+        "min_length_tip": "每个输出片段允许的最短时长。",
+        "min_interval_tip": "静音至少持续这么久才会触发切片。",
+        "hop_size_tip": "分析音频的步长；数值越小，定位越精细。",
+        "max_silence_tip": "每个输出片段前后最多保留的静音时长。",
+        "browse_output": "选择输出目录",
+        "select_audio": "选择音频文件",
+        "about_title": "关于 Audio Slicer",
+        "about_body": (
+            "Audio Slicer v1.4.0\n\n"
+            "通过 RMS 静音检测自动切分长音频。\n\n"
+            "使用 Python、PySide6、NumPy 和 SoundFile 构建。\n\n"
+            "Copyright 2020-2026 OpenVPI Team"
+        ),
+        "mp3_title": "MP3 格式提示",
+        "mp3_warning": "MP3 是有损格式，不推荐用于保存人声。如需节省空间，建议使用 FLAC。是否继续？",
+        "wait": "请等待当前切片任务完成！",
+        "complete": "切片完成！",
+        "processed": "已处理 {count} 个文件。",
+        "generated": "已生成 {count} 个输出文件。",
+    },
+}
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super(MainWindow, self).__init__()
@@ -18,11 +105,14 @@ class MainWindow(QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
+        self.language = "en"
+
         self.ui.pushButtonAddFiles.clicked.connect(self._q_add_audio_files)
         self.ui.pushButtonBrowse.clicked.connect(self._q_browse_output_dir)
         self.ui.pushButtonClearList.clicked.connect(self._q_clear_audio_list)
         self.ui.pushButtonAbout.clicked.connect(self._q_about)
         self.ui.pushButtonStart.clicked.connect(self._q_start)
+        self.ui.comboBoxLanguage.currentIndexChanged.connect(self._q_change_language)
 
         self.ui.progressBar.setMinimum(0)
         self.ui.progressBar.setMaximum(100)
@@ -47,6 +137,9 @@ class MainWindow(QMainWindow):
         self.workResults: list[SlicingResult] = []
         self.processing = False
 
+        self._apply_usability_layout()
+        self._apply_language()
+
         self.setWindowTitle(QApplication.applicationName())
 
         # Must set to accept drag and drop events
@@ -65,9 +158,47 @@ class MainWindow(QMainWindow):
         self.formatIndividualFilter = ";;".join(
             [f"{formatExt} (*.{formatExt})" for formatExt in sorted(self.availableFormats)])
 
+    def _apply_usability_layout(self):
+        self.ui.verticalLayout.setContentsMargins(18, 18, 18, 18)
+        self.ui.verticalLayout.setSpacing(12)
+        self.ui.horizontalLayout.setSpacing(12)
+        self.ui.pushButtonAddFiles.setMinimumHeight(32)
+        self.ui.pushButtonStart.setMinimumSize(120, 36)
+        self.ui.comboBoxLanguage.setMinimumWidth(100)
+        self.ui.listWidgetTaskList.setMinimumWidth(320)
+
+    def _q_change_language(self, index: int):
+        self.language = "zh" if index == 1 else "en"
+        self._apply_language()
+
+    def _apply_language(self):
+        text = UI_TEXT[self.language]
+        self.ui.labelLanguage.setText(text["language"])
+        self.ui.pushButtonAddFiles.setText(text["add_files"])
+        self.ui.groupBox.setTitle(text["task_list"])
+        self.ui.pushButtonClearList.setText(text["clear_list"])
+        self.ui.groupBox_2.setTitle(text["settings"])
+        self.ui.label_2.setText(text["threshold"])
+        self.ui.label_3.setText(text["min_length"])
+        self.ui.label_4.setText(text["min_interval"])
+        self.ui.label_5.setText(text["hop_size"])
+        self.ui.label_6.setText(text["max_silence"])
+        self.ui.label_7.setText(text["output_dir"])
+        self.ui.lineEditOutputDir.setPlaceholderText(text["output_placeholder"])
+        self.ui.pushButtonBrowse.setText(text["browse"])
+        self.ui.label.setText(text["output_format"])
+        self.ui.pushButtonAbout.setText(text["about"])
+        self.ui.pushButtonStart.setText(text["slicing"] if self.processing else text["start"])
+        self.ui.listWidgetTaskList.setToolTip(text["drop_tip"])
+        self.ui.lineEditThreshold.setToolTip(text["threshold_tip"])
+        self.ui.lineEditMinLen.setToolTip(text["min_length_tip"])
+        self.ui.lineEditMinInterval.setToolTip(text["min_interval_tip"])
+        self.ui.lineEditHopSize.setToolTip(text["hop_size_tip"])
+        self.ui.lineEditMaxSilence.setToolTip(text["max_silence_tip"])
+
     def _q_browse_output_dir(self):
         path = QFileDialog.getExistingDirectory(
-            self, "Browse Output Directory", ".")
+            self, UI_TEXT[self.language]["browse_output"], ".")
         if path != "":
             self.ui.lineEditOutputDir.setText(QDir.toNativeSeparators(path))
 
@@ -77,7 +208,8 @@ class MainWindow(QMainWindow):
             return
 
         paths, _ = QFileDialog.getOpenFileNames(
-            self, 'Select Audio Files', ".", f'Audio ({self.formatAllFilter});;{self.formatIndividualFilter}')
+            self, UI_TEXT[self.language]["select_audio"], ".",
+            f'Audio ({self.formatAllFilter});;{self.formatIndividualFilter}')
         for path in paths:
             self._add_audio_path(path)
 
@@ -117,13 +249,11 @@ class MainWindow(QMainWindow):
         self.ui.listWidgetTaskList.clear()
 
     def _q_about(self):
+        text = UI_TEXT[self.language]
         QMessageBox.information(
             self,
-            "About Audio Slicer",
-            "Audio Slicer v1.4.0\n\n"
-            "通过 RMS 静音检测自动切分长音频。\n\n"
-            "Built with Python, PySide6, NumPy and SoundFile.\n\n"
-            "Copyright 2020-2026 OpenVPI Team",
+            text["about_title"],
+            text["about_body"],
         )
 
     def _q_start(self):
@@ -148,10 +278,9 @@ class MainWindow(QMainWindow):
 
         output_format = self.ui.buttonGroup.checkedButton().text()
         if output_format == "mp3":
-            ret = QMessageBox.warning(self, "Warning",
-                                      "MP3 is not recommended for saving vocals as it is lossy. "
-                                      "If you want to save disk space, consider using FLAC instead. "
-                                      "Do you want to continue?",
+            text = UI_TEXT[self.language]
+            ret = QMessageBox.warning(self, text["mp3_title"],
+                                      text["mp3_warning"],
                                       QMessageBox.Ok | QMessageBox.Cancel, QMessageBox.Cancel)
             if ret == QMessageBox.Cancel:
                 return
@@ -227,10 +356,15 @@ class MainWindow(QMainWindow):
         failed_count = processed_count - success_count
         total_outputs = sum(result.output_count for result in results)
         if failed_count == 0:
+            text = UI_TEXT[self.language]
             QMessageBox.information(
                 self,
                 QApplication.applicationName(),
-                f"Slicing complete!\nProcessed {processed_count} file(s).\nGenerated {total_outputs} output file(s).",
+                "\n".join((
+                    text["complete"],
+                    text["processed"].format(count=processed_count),
+                    text["generated"].format(count=total_outputs),
+                )),
             )
             return
 
@@ -261,13 +395,17 @@ class MainWindow(QMainWindow):
         )
 
     def warningProcessNotFinished(self):
-        QMessageBox.warning(self, QApplication.applicationName(),
-                            "Please wait for slicing to complete!")
+        QMessageBox.warning(
+            self,
+            QApplication.applicationName(),
+            UI_TEXT[self.language]["wait"],
+        )
 
     def setProcessing(self, processing: bool):
         enabled = not processing
+        text = UI_TEXT[self.language]
         self.ui.pushButtonStart.setText(
-            "Slicing..." if processing else "Start")
+            text["slicing"] if processing else text["start"])
         self.ui.pushButtonStart.setEnabled(enabled)
         self.ui.pushButtonAddFiles.setEnabled(enabled)
         self.ui.listWidgetTaskList.setEnabled(enabled)
