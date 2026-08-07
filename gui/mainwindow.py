@@ -95,7 +95,13 @@ class MainWindow(QMainWindow):
 
     def _q_about(self):
         QMessageBox.information(
-            self, "About", "Audio Slicer v1.4.0\nCopyright 2020-2026 OpenVPI Team")
+            self,
+            "About Audio Slicer",
+            "Audio Slicer v1.4.0\n\n"
+            "通过 RMS 静音检测自动切分长音频。\n\n"
+            "Built with Python, PySide6, NumPy and SoundFile.\n\n"
+            "Copyright 2020-2026 OpenVPI Team",
+        )
 
     def _q_start(self):
         if self.processing:
