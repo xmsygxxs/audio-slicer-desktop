@@ -309,6 +309,13 @@
        </widget>
       </item>
       <item>
+       <widget class="QPushButton" name="pushButtonExportDiagnostics">
+        <property name="text">
+         <string>Export Diagnostics</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QProgressBar" name="progressBar">
         <property name="value">
          <number>0</number>

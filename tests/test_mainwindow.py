@@ -6,7 +6,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from gui.mainwindow import MainWindow
 from gui.slicing_tasks import SlicingResult
@@ -96,6 +96,31 @@ class MainWindowCompletionMessageTests(unittest.TestCase):
         self.window.ui.comboBoxLanguage.setCurrentIndex(0)
         self.assertEqual(self.window.language, "en")
         self.assertEqual(self.window.ui.pushButtonStart.text(), "Start Slicing")
+
+    def test_export_diagnostics_writes_privacy_safe_report(self):
+        source_path = r"C:\Users\tester\private\voice.wav"
+        self.window.workResults = [
+            SlicingResult(
+                source_path=source_path,
+                success=True,
+                output_paths=(r"C:\Users\tester\private\voice_0.wav",),
+            )
+        ]
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            report_path = Path(temp_dir) / "diagnostics.txt"
+            with (
+                mock.patch.object(QFileDialog, "getSaveFileName", return_value=(str(report_path), "")),
+                mock.patch.object(QMessageBox, "information") as information,
+            ):
+                self.window._q_export_diagnostics()
+
+            report = report_path.read_text(encoding="utf-8")
+
+        self.assertIn("Processed: 1", report)
+        self.assertIn("voice.wav | SUCCESS | Outputs: 1", report)
+        self.assertNotIn(source_path, report)
+        information.assert_called_once()
 
 
 if __name__ == "__main__":

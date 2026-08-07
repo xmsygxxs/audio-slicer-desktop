@@ -8,6 +8,7 @@ from PySide6.QtWidgets import *
 from PySide6.QtGui import *
 
 from gui.Ui_MainWindow import Ui_MainWindow
+from gui.diagnostics import build_diagnostic_report
 from gui.slicing_tasks import SlicingResult, SlicingSettings, parse_slicing_settings, run_slicing_task
 
 
@@ -28,6 +29,7 @@ UI_TEXT = {
         "browse": "Browse...",
         "output_format": "Output Format",
         "about": "About",
+        "export_diagnostics": "Export Diagnostics",
         "start": "Start Slicing",
         "slicing": "Slicing...",
         "drop_tip": "Drop audio files or folders here",
@@ -54,6 +56,10 @@ UI_TEXT = {
         "complete": "Slicing complete!",
         "processed": "Processed {count} file(s).",
         "generated": "Generated {count} output file(s).",
+        "diagnostics_title": "Export Diagnostic Report",
+        "diagnostics_filter": "Text Files (*.txt)",
+        "diagnostics_saved": "Diagnostic report saved to:\n{path}",
+        "diagnostics_failed": "Could not save diagnostic report:\n{error}",
     },
     "zh": {
         "language": "语言",
@@ -71,6 +77,7 @@ UI_TEXT = {
         "browse": "浏览...",
         "output_format": "输出格式",
         "about": "关于",
+        "export_diagnostics": "导出诊断报告",
         "start": "开始切片",
         "slicing": "切片中...",
         "drop_tip": "可将音频文件或文件夹拖放到这里",
@@ -94,6 +101,10 @@ UI_TEXT = {
         "complete": "切片完成！",
         "processed": "已处理 {count} 个文件。",
         "generated": "已生成 {count} 个输出文件。",
+        "diagnostics_title": "导出诊断报告",
+        "diagnostics_filter": "文本文件 (*.txt)",
+        "diagnostics_saved": "诊断报告已保存至：\n{path}",
+        "diagnostics_failed": "无法保存诊断报告：\n{error}",
     },
 }
 
@@ -111,6 +122,7 @@ class MainWindow(QMainWindow):
         self.ui.pushButtonBrowse.clicked.connect(self._q_browse_output_dir)
         self.ui.pushButtonClearList.clicked.connect(self._q_clear_audio_list)
         self.ui.pushButtonAbout.clicked.connect(self._q_about)
+        self.ui.pushButtonExportDiagnostics.clicked.connect(self._q_export_diagnostics)
         self.ui.pushButtonStart.clicked.connect(self._q_start)
         self.ui.comboBoxLanguage.currentIndexChanged.connect(self._q_change_language)
 
@@ -188,6 +200,7 @@ class MainWindow(QMainWindow):
         self.ui.pushButtonBrowse.setText(text["browse"])
         self.ui.label.setText(text["output_format"])
         self.ui.pushButtonAbout.setText(text["about"])
+        self.ui.pushButtonExportDiagnostics.setText(text["export_diagnostics"])
         self.ui.pushButtonStart.setText(text["slicing"] if self.processing else text["start"])
         self.ui.listWidgetTaskList.setToolTip(text["drop_tip"])
         self.ui.lineEditThreshold.setToolTip(text["threshold_tip"])
@@ -254,6 +267,48 @@ class MainWindow(QMainWindow):
             self,
             text["about_title"],
             text["about_body"],
+        )
+
+    def _q_export_diagnostics(self):
+        text = UI_TEXT[self.language]
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            text["diagnostics_title"],
+            "audio-slicer-diagnostics.txt",
+            text["diagnostics_filter"],
+        )
+        if not path:
+            return
+
+        settings = {
+            "Threshold (dB)": self.ui.lineEditThreshold.text(),
+            "Minimum Length (ms)": self.ui.lineEditMinLen.text(),
+            "Minimum Interval (ms)": self.ui.lineEditMinInterval.text(),
+            "Hop Size (ms)": self.ui.lineEditHopSize.text(),
+            "Maximum Silence Length (ms)": self.ui.lineEditMaxSilence.text(),
+        }
+        report = build_diagnostic_report(
+            settings=settings,
+            output_format=self.ui.buttonGroup.checkedButton().text(),
+            results=self.workResults,
+            available_formats=self.availableFormats,
+        )
+
+        try:
+            with open(path, "w", encoding="utf-8") as report_file:
+                report_file.write(report)
+        except OSError as exc:
+            QMessageBox.critical(
+                self,
+                text["diagnostics_title"],
+                text["diagnostics_failed"].format(error=exc),
+            )
+            return
+
+        QMessageBox.information(
+            self,
+            text["diagnostics_title"],
+            text["diagnostics_saved"].format(path=QDir.toNativeSeparators(path)),
         )
 
     def _q_start(self):
@@ -410,6 +465,7 @@ class MainWindow(QMainWindow):
         self.ui.pushButtonAddFiles.setEnabled(enabled)
         self.ui.listWidgetTaskList.setEnabled(enabled)
         self.ui.pushButtonClearList.setEnabled(enabled)
+        self.ui.pushButtonExportDiagnostics.setEnabled(enabled)
         self.ui.lineEditThreshold.setEnabled(enabled)
         self.ui.lineEditMinLen.setEnabled(enabled)
         self.ui.lineEditMinInterval.setEnabled(enabled)

@@ -229,6 +229,11 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_3.addWidget(self.pushButtonAbout)
 
+        self.pushButtonExportDiagnostics = QPushButton(self.centralwidget)
+        self.pushButtonExportDiagnostics.setObjectName(u"pushButtonExportDiagnostics")
+
+        self.horizontalLayout_3.addWidget(self.pushButtonExportDiagnostics)
+
         self.progressBar = QProgressBar(self.centralwidget)
         self.progressBar.setObjectName(u"progressBar")
         self.progressBar.setValue(0)
@@ -275,6 +280,7 @@ class Ui_MainWindow(object):
         self.pushButtonBrowse.setText(QCoreApplication.translate("MainWindow", u"Browse...", None))
         self.label.setText(QCoreApplication.translate("MainWindow", u"Output Format", None))
         self.pushButtonAbout.setText(QCoreApplication.translate("MainWindow", u"About", None))
+        self.pushButtonExportDiagnostics.setText(QCoreApplication.translate("MainWindow", u"Export Diagnostics", None))
         self.pushButtonStart.setText(QCoreApplication.translate("MainWindow", u"Start", None))
     # retranslateUi
 
