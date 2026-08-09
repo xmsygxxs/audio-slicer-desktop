@@ -2,6 +2,19 @@
 
 A simple GUI application that slices audio with silence detection.
 
+This repository is an enhanced edition based on the open-source
+[flutydeer/audio-slicer](https://github.com/flutydeer/audio-slicer). It keeps
+the RMS slicing algorithm and adds engineering improvements for desktop use:
+
+- streaming analysis and output for large audio files;
+- recursive drag-and-drop support for audio folders;
+- English/Chinese interface text and clearer parameter guidance;
+- structured success/failure results and privacy-safe diagnostic reports;
+- automated tests for the algorithm, task orchestration, GUI behavior, startup checks, and diagnostics.
+
+For a detailed explanation of the architecture, data flow, parameters, and key
+functions, see [Project Architecture and Core Code Guide (Chinese)](./项目架构与核心代码详解.md).
+
 [中文文档](./README.zh-CN.md)
 
 ## Screenshots
